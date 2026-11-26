@@ -1382,6 +1382,14 @@ body{background:var(--bg);color:var(--text);font-family:'Cormorant Garamond',ser
 .nf-date{margin-top:14px;font-family:'Italiana',serif;font-size:14px;letter-spacing:.36em;padding-left:.36em;text-transform:uppercase;color:rgba(247,231,206,.85)}
 @media (max-height:700px){.nf-list a{padding:4px 6px;font-size:clamp(1.4rem,6.4vw,1.9rem)}.nf-orn{margin-bottom:6px}}
 @media (prefers-reduced-motion:reduce){.menu-txt,.menu-sheen{animation:none}}
+
+/* Mesa de regalos de Amazon (debajo de la lluvia de sobres) */
+.amz-wrap{position:relative;z-index:2;margin:34px auto 0;max-width:340px}
+.amz-or{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.amz-or i{flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(212,175,55,.6),transparent)}
+.amz-or em{font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:600;font-size:16px;color:#D4AF37}
+.amz-txt{font-family:'Cormorant Garamond',serif;font-weight:500;font-size:18px;line-height:1.6;color:#F7E7CE;margin:0 0 4px}
+.amz-btn{white-space:normal;text-align:center;min-height:48px;font-size:13px;padding:13px 22px;margin-top:14px}
 </style>
 </head>
 <body>
@@ -1847,6 +1855,15 @@ body{background:var(--bg);color:var(--text);font-family:'Cormorant Garamond',ser
         <p class="ysb-title">Tu presencia es nuestro regalo</p>
         <p class="ysb-desc">El día de la boda habrá un buzón para recibir tu sobre. Agradecemos de corazón tu cariño y tu presencia en este día tan especial.</p>
       </div>
+    </div>
+
+    <div class="amz-wrap">
+      <span class="amz-or"><i></i><em>o bien</em><i></i></span>
+      <p class="amz-txt">También puedes elegir un regalo de nuestra mesa en Amazon.</p>
+      <a class="gift-cta amz-btn" href="https://www.amazon.com/wedding/guest-view/12FPTA3XKBIGA" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg>
+        Ver mesa de regalos en Amazon
+      </a>
     </div>
   </section>
 
