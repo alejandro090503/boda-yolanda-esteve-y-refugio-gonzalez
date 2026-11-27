@@ -1290,6 +1290,17 @@ body{background:var(--bg);color:var(--text);font-family:'Cormorant Garamond',ser
 #rsvp .rsvp-toggle-btn:disabled{opacity:.55;cursor:default}
 @keyframes rsvjIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
 
+/* Nombres asignados: una fila por persona con Asistirá / No asistirá */
+#rsvp .na-list{display:flex;flex-direction:column;gap:10px;margin:0 0 6px}
+#rsvp .na-row{padding:12px;border-radius:2px;border:1px solid rgba(212,175,55,.38);background:#17150F;transition:border-color .2s,box-shadow .2s}
+#rsvp .na-name{display:block;font-family:'Cormorant Garamond',serif;font-weight:700;font-size:19px;line-height:1.25;color:#FBF1D6;text-align:center;margin:0 0 10px;word-break:break-word}
+#rsvp .na-tog{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#rsvp .na-btn{min-height:46px;padding:8px 10px;border-radius:2px;border:1px solid rgba(212,175,55,.38);background:#201C15;font-family:'Cormorant Garamond',serif;font-weight:600;font-size:17px;color:#F7E7CE;cursor:pointer;transition:border-color .2s,background-color .2s,color .2s}
+#rsvp .na-btn.on[data-v="si"]{border-color:#D4AF37;background:rgba(212,175,55,.2);color:#FBF1D6}
+#rsvp .na-btn.on[data-v="no"]{border-color:#A8862A;background:rgba(168,134,42,.16);color:#F0D98C}
+#rsvp .na-btn:disabled{opacity:.55;cursor:default}
+#rsvp .na-row.falta{border-color:#E0A27A;box-shadow:0 0 0 3px rgba(224,162,122,.22)}
+
 @media (prefers-reduced-motion:reduce){
   #rsvp .rsvp-btn,#rsvp .rsvp-btn::after,#rsvp #rsvp-gracias{animation:none!important}
   #rsvp .rsvp-toggle-btn,#rsvp .rsvp-contador-btn,#rsvp .rsvp-btn{transition:none}
@@ -1941,7 +1952,12 @@ body{background:var(--bg);color:var(--text);font-family:'Cormorant Garamond',ser
           <div class="rsvp-pases-num" id="rsvp-pases-num">1</div>
         </div>
 
-        <p class="rsvj-lbl">¿Nos acompañarás?</p>
+        <div id="rsvp-na" style="display:none">
+          <p class="rsvj-lbl">Marca quién asistirá</p>
+          <div class="na-list" id="na-list"></div>
+        </div>
+
+        <p class="rsvj-lbl" id="rsvp-pregunta">¿Nos acompañarás?</p>
         <div class="rsvp-toggle" role="group" aria-label="¿Nos acompañarás?">
           <button class="rsvp-toggle-btn" id="rsvpBtnYes" type="button">Con gusto asistiré</button>
           <button class="rsvp-toggle-btn" id="rsvpBtnNo" type="button">No podré asistir</button>
@@ -2427,6 +2443,8 @@ function initMain(){
     var MARCA_MENOR = ' (Menor)';
 
     var rsvpChoice = null, savedNames = [], savedMenores = [], bloqueado = false;
+    /* Nombres asignados: si el panel trae la lista, una fila por persona */
+    var asig = [], elec = {}, naBox = document.getElementById('rsvp-na'), naList = document.getElementById('na-list');
     var noteEl    = document.getElementById('rsvp-pases-note');
     var dispEl    = document.getElementById('rsvp-pases-display');
     var numEl     = document.getElementById('rsvp-pases-num');
@@ -2617,8 +2635,50 @@ function initMain(){
       setFeedback('');
     });
 
+    function renderAsignados(){
+      naList.innerHTML = '';
+      asig.forEach(function(nm, i){
+        var row = document.createElement('div'); row.className = 'na-row';
+        var n = document.createElement('span'); n.className = 'na-name'; n.textContent = nm;
+        var tog = document.createElement('div'); tog.className = 'na-tog'; tog.setAttribute('role','group'); tog.setAttribute('aria-label','Respuesta de ' + nm);
+        [['si','Asistirá'],['no','No asistirá']].forEach(function(o){
+          var b = document.createElement('button'); b.type = 'button'; b.className = 'na-btn' + (elec[i] === o[0] ? ' on' : '');
+          b.dataset.v = o[0]; b.textContent = o[1]; b.setAttribute('aria-pressed', elec[i] === o[0] ? 'true' : 'false');
+          b.disabled = frozen || bloqueado;
+          b.addEventListener('click', function(){
+            if(frozen || bloqueado) return;
+            elec[i] = o[0]; row.classList.remove('falta');
+            tog.querySelectorAll('.na-btn').forEach(function(x){ var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+            setFeedback('');
+          });
+          tog.appendChild(b);
+        });
+        row.appendChild(n); row.appendChild(tog); naList.appendChild(row);
+      });
+    }
+    function modoNombres(d){
+      asig = d.nombres_asignados.map(function(x){ return String(x).trim(); }).filter(Boolean);
+      pasesAsignados = asig.length; pasesMenores = 0;
+      pintaEncabezado();
+      /* Fuera lo de X pases: pregunta general, contadores y campos */
+      ['rsvp-pregunta'].forEach(function(id){ var e = document.getElementById(id); if(e) e.style.display = 'none'; });
+      var tg = bandejaEl.querySelector('.rsvp-toggle'); if(tg) tg.style.display = 'none';
+      contWrap.style.display = 'none'; menWrap.style.display = 'none'; fieldsEl.style.display = 'none';
+      naBox.style.display = 'block';
+      var conf = (d.nombres_confirmados || []).map(function(x){ return String(x).toLowerCase().trim(); });
+      var si = asig.filter(function(nm){ return conf.indexOf(nm.toLowerCase()) >= 0; });
+      var respondida = d.estado === 'declino' || (d.estado === 'confirmado' && si.length > 0);
+      if(respondida){
+        asig.forEach(function(nm, i){ elec[i] = d.estado === 'declino' ? 'no' : (conf.indexOf(nm.toLowerCase()) >= 0 ? 'si' : 'no'); });
+        btnText.textContent = 'Actualizar respuesta';
+      }
+      renderAsignados();
+      if(respondida) mostrarGracias(d.estado === 'declino' ? 'declino' : 'confirmado', d.estado === 'declino' ? [] : si);
+    }
+
     function applyFreeze(){
       if(!frozen) return;
+      Array.prototype.forEach.call(naList.querySelectorAll('.na-btn'), function(x){ x.disabled = true; });
       btnYes.disabled = true; btnNo.disabled = true; btnConf.disabled = true; editarBtn.disabled = true;
       btnMenos.disabled = true; btnMas.disabled = true; menMenos.disabled = true; menMas.disabled = true;
       var ins = fieldsEl.querySelectorAll('.rsvp-input');
@@ -2629,6 +2689,7 @@ function initMain(){
 
     function cierraPorBloqueo(){
       bloqueado = true;
+      Array.prototype.forEach.call(naList.querySelectorAll('.na-btn'), function(x){ x.disabled = true; });
       btnYes.disabled = true; btnNo.disabled = true; btnConf.disabled = true;
       btnMenos.disabled = true; btnMas.disabled = true; menMenos.disabled = true; menMas.disabled = true;
       var ins = fieldsEl.querySelectorAll('.rsvp-input');
@@ -2651,6 +2712,15 @@ function initMain(){
             pintaEncabezado();
             btnConf.disabled = true;
             setFeedback(T('No encontramos tu invitación. Pide a los novios que te envíen tu enlace de nuevo.'), ROJO);
+            applyFreeze();
+            return;
+          }
+          if(Array.isArray(d.nombres_asignados) && d.nombres_asignados.length){
+            modoNombres(d);
+            if(d.bloqueado){
+              cierraPorBloqueo();
+              setFeedback(T('Las confirmaciones de esta invitación ya están cerradas. Si necesitas un cambio, contacta a los novios.'), ROJO);
+            }
             applyFreeze();
             return;
           }
@@ -2696,8 +2766,21 @@ function initMain(){
 
     btnConf.addEventListener('click', function(){
       if(frozen || bloqueado || !urlPara) return;
+      var nombres = [], estadoFinal;
+      if(asig.length){
+        var pend = 0, primeraFalta = null;
+        Array.prototype.forEach.call(naList.querySelectorAll('.na-row'), function(r, i){
+          var f = !elec[i]; if(f){ pend++; if(!primeraFalta) primeraFalta = r; } r.classList.toggle('falta', f);
+        });
+        if(pend){
+          setFeedback('Por favor marca una opción para cada persona (' + pend + (pend === 1 ? ' pendiente' : ' pendientes') + ').', ROJO);
+          if(primeraFalta) primeraFalta.scrollIntoView({ block:'center', behavior:'smooth' });
+          return;
+        }
+        nombres = asig.filter(function(nm, i){ return elec[i] === 'si'; });
+        estadoFinal = nombres.length ? 'confirmado' : 'declino';
+      } else {
       if(!rsvpChoice){ setFeedback(T('Por favor selecciona si asistirás o no.','Please choose whether you will attend.'), ROJO); return; }
-      var nombres = [];
       if(rsvpChoice === 'yes'){
         var inputs = fieldsEl.querySelectorAll('.rsvp-input');
         for(var i=0;i<inputs.length;i++){
@@ -2735,7 +2818,8 @@ function initMain(){
           return;
         }
       }
-      var estadoFinal = rsvpChoice === 'yes' ? 'confirmado' : 'declino';
+      estadoFinal = rsvpChoice === 'yes' ? 'confirmado' : 'declino';
+      }
       btnText.textContent = T('Enviando…','Sending…');
       btnConf.disabled = true;
       setFeedback('');
