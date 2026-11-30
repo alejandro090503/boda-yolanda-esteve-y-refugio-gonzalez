@@ -1401,6 +1401,14 @@ body{background:var(--bg);color:var(--text);font-family:'Cormorant Garamond',ser
 .amz-or em{font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:600;font-size:16px;color:#D4AF37}
 .amz-txt{font-family:'Cormorant Garamond',serif;font-weight:500;font-size:18px;line-height:1.6;color:#F7E7CE;margin:0 0 4px}
 .amz-btn{white-space:normal;text-align:center;min-height:48px;font-size:13px;padding:13px 22px;margin-top:14px}
+
+/* Cortejo: damas y caballeros de honor */
+.cortejo{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px;max-width:380px;margin-left:auto;margin-right:auto;align-items:start}
+.cortejo-col{background:var(--card);border:1px solid var(--border);border-radius:4px;padding:22px 10px 20px;position:relative}
+.cortejo-col::before{content:'';position:absolute;inset:8px;border:1px solid var(--border-light);pointer-events:none}
+.cortejo-col ul{list-style:none;margin:10px 0 0;padding:0}
+.cortejo-col li{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:20px;line-height:1.35;color:#F7E7CE;padding:5px 0}
+.cortejo-col li+li{border-top:1px solid rgba(212,175,55,.18)}
 </style>
 </head>
 <body>
@@ -1628,6 +1636,32 @@ body{background:var(--bg);color:var(--text);font-family:'Cormorant Garamond',ser
         <span class="fam-name">Adriana<br>González</span>
         <div class="fam-and"><div class="fam-and-line"></div><span class="fam-and-txt">y</span><div class="fam-and-line"></div></div>
         <span class="fam-name">Juan<br>González</span>
+      </div>
+    </div>
+    <span class="eyebrow" style="display:block;margin-top:38px">Nuestro Cortejo</span>
+    <div class="cortejo rv">
+      <div class="cortejo-col">
+        <span class="fam-role-lbl">Damas de honor</span>
+        <ul>
+          <li>Gaby</li>
+          <li>Nena</li>
+          <li>Ariana</li>
+          <li>Pina</li>
+          <li>Silvia</li>
+          <li>Jessica</li>
+          <li>Martha</li>
+          <li>Bety</li>
+          <li>Cathy</li>
+        </ul>
+      </div>
+      <div class="cortejo-col">
+        <span class="fam-role-lbl">Caballeros de honor</span>
+        <ul>
+          <li>Omar</li>
+          <li>Javier</li>
+          <li>Emiliano</li>
+          <li>Oscar Vázquez</li>
+        </ul>
       </div>
     </div>
   </section>
